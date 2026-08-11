@@ -1,4 +1,4 @@
-import axios, { HttpStatusCode } from "axios";
+import axios from "axios";
 
 const api = axios.create({
     baseURL: "http://localhost:8080"
@@ -13,10 +13,10 @@ api.interceptors.request.use((config)=>{  // we use request.use Because we want 
          //Request body
          //Timeout, etc.
 
-    const token = localStorage.getItem("token");
+    const accessToken = localStorage.getItem("accessToken");
 
-    if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+    if (accessToken) {
+        config.headers.Authorization = `Bearer ${accessToken}`;
     }
 
     return config;// why return config  Because Axios needs the modified request object 
@@ -24,17 +24,66 @@ api.interceptors.request.use((config)=>{  // we use request.use Because we want 
 })
 
 api.interceptors.response.use(
-    (response)=>{
+    (response) => {
         return response;
     },
 
-    (error) =>{
-        if(error.response?.status === 401){
-            localStorage.removeItem("token");
-            window.location.href = "/login" ;
+    async (error) => {
+
+        const originalRequest = error.config;
+
+        if (
+            error.response?.status === 401 &&
+            !originalRequest._retry
+        ) {
+
+            originalRequest._retry = true;
+
+            const refreshToken =
+                localStorage.getItem("refreshToken");
+
+            if (!refreshToken) {
+                localStorage.removeItem("accessToken");
+                window.location.href = "/login";
+
+                return Promise.reject(error);
+            }
+
+            try {
+
+                const response = await api.post(
+                    "/auth/refresh",
+                    {
+                        refreshToken: refreshToken
+                    }
+                );
+
+                const newAccessToken =
+                    response.data.accessToken;
+
+                localStorage.setItem(
+                    "accessToken",
+                    newAccessToken
+                );
+
+                originalRequest.headers.Authorization =
+                    `Bearer ${newAccessToken}`;
+
+                return api(originalRequest);
+
+            } catch (refreshError) {
+
+                localStorage.removeItem("accessToken");
+                localStorage.removeItem("refreshToken");
+
+                window.location.href = "/login";
+
+                return Promise.reject(refreshError);
+            }
         }
+
         return Promise.reject(error);
     }
-)
+);
 
 export default api

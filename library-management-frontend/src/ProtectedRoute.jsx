@@ -1,17 +1,19 @@
 import { Navigate } from "react-router-dom";
 function ProtectedRoutes({children}) {
 
-    const token = localStorage.getItem("token");
+    const accessToken = localStorage.getItem("accessToken");
 
-    if(token){
-       return children;
-    }
+    if (!user.accessToken) {
+    return <Navigate to="/login" />;
+   }
+
+  if (!allowedRoles.includes(user.role)) {
+    return <Navigate to="/unauthorized" />;
+     }
+
+   return children;
     
-   return <Navigate to="/login" />;
-    
-<ProtectedRoutes>
-    <Dashboard />
-</ProtectedRoutes>
+
 }
 
 export default ProtectedRoutes

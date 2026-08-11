@@ -1,28 +1,37 @@
-import {useState} from "react"
-import axios from "axios";
+import {useContext, useState,useEffect} from "react"
 import {Link, useNavigate } from "react-router-dom";
 import api from "./api/axoisInstance"
+import { AuthContext } from "./Context/AuthContext";
 function Login(){
+
+    const {login} = useContext(AuthContext);
     const [email,setEmail] =useState("");
     const [password,setPassword] = useState("");
     const navigate = useNavigate();
 
     const handleLogin = async ()=>{
+     console.log("LOGIN BUTTON CLICKED");
     const loginRequest={
         email,
         password
     };
+    console.log("Email:", email);
+    console.log("Password:", password);
     if(loginRequest.email.trim()===""){
+        console.log("EMAIL VALIDATION FAILED");
             alert("Email is required");
             return;
         }
         if(loginRequest.password.trim()===""){
+            console.log("PASSWORD VALIDATION FAILED");
             alert("Password is Required");
             return;
         }
        try{
-        const response = await axios.post("http://localhost:8080/auth/login",loginRequest);
-        localStorage.setItem("token",response.data.token);
+        console.log("SENDING REQUEST");
+        const response = await api.post("/auth/login",loginRequest);
+        console.log("LOGIN RESPONSE:", response.data);
+        login(response.data) 
         alert("Login Successful");
         navigate("/dashboard");
        }

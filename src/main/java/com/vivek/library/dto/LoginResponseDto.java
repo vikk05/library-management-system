@@ -4,16 +4,18 @@ import com.vivek.library.enums.Role;
 
 public class LoginResponseDto {
     private String email;
-    private String token;
+    private String accessToken;
     private Role role;
+    public String refreshToken;
 
     public LoginResponseDto(){
 
     }
-    public LoginResponseDto(String email, String token, Role role) {
+    public LoginResponseDto(String email, String accessToken, Role role,String refreshToken) {
         this.email = email;
-        this.token = token;
+        this.accessToken = accessToken;
         this.role = role;
+        this.refreshToken=refreshToken;
     }
 
     public String getEmail() {
@@ -24,19 +26,27 @@ public class LoginResponseDto {
         return role;
     }
 
-    public String getToken() {
-        return token;
+    public String getAccessToken() {
+        return accessToken;
     }
 
     public void setEmail(String email) {
         this.email = email;
     }
 
-    public void setToken(String token) {
-        this.token = token;
+    public void setAccessToken(String accessToken) {
+        this.accessToken = accessToken;
     }
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public String getRefreshToken() {
+        return refreshToken;
+    }
+
+    public void setRefreshToken(String refreshToken) {
+        this.refreshToken = refreshToken;
     }
 }
